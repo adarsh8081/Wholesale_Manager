@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "dart": { "command": "dart", "args": ["mcp-server"] },
+    "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp"] },
+    "github": {
+      "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "<your-token-never-commit>" }
+    },
+    "sqlite": { "command": "uvx", "args": ["mcp-server-sqlite", "--db-path", "./dev/wholesale_dev.db"] }
+  }
+}

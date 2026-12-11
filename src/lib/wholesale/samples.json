@@ -1,0 +1,166 @@
+{
+  "products": [
+    {
+      "name": "Basmati Rice 1kg",
+      "brand": "India Gate",
+      "category": "Rice",
+      "unit": "pkt",
+      "pack_size": "1",
+      "purchase_price": "110.00",
+      "selling_price": "118.00",
+      "mrp": "130.00",
+      "reorder_level": "50",
+      "opening_stock": "200"
+    },
+    {
+      "name": "Wheat Atta 10kg",
+      "brand": "Aashirvaad",
+      "category": "Atta",
+      "unit": "pkt",
+      "pack_size": "1",
+      "purchase_price": "380.00",
+      "selling_price": "405.00",
+      "mrp": "440.00",
+      "reorder_level": "20",
+      "opening_stock": "60"
+    },
+    {
+      "name": "Refined Oil 1L",
+      "brand": "Fortune",
+      "category": "Oil",
+      "unit": "pkt",
+      "pack_size": "1",
+      "purchase_price": "128.00",
+      "selling_price": "136.00",
+      "mrp": "150.00",
+      "reorder_level": "40",
+      "opening_stock": "120"
+    },
+    {
+      "name": "Turmeric Powder 200g",
+      "brand": "Tata Sampann",
+      "category": "Spices",
+      "unit": "pkt",
+      "pack_size": "1",
+      "purchase_price": "52.00",
+      "selling_price": "58.00",
+      "mrp": "65.00",
+      "reorder_level": "30",
+      "opening_stock": "90"
+    },
+    {
+      "name": "Almonds Loose",
+      "brand": "Local",
+      "category": "Dry Fruits",
+      "unit": "kg",
+      "pack_size": "1",
+      "purchase_price": "640.00",
+      "selling_price": "690.00",
+      "mrp": "0",
+      "reorder_level": "10",
+      "opening_stock": "35.5"
+    },
+    {
+      "name": "Butter 500g",
+      "brand": "Amul",
+      "category": "Dairy",
+      "unit": "pkt",
+      "pack_size": "1",
+      "purchase_price": "255.00",
+      "selling_price": "270.00",
+      "mrp": "285.00",
+      "reorder_level": "20",
+      "opening_stock": "48"
+    },
+    {
+      "name": "Good Day Biscuit Carton",
+      "brand": "Britannia",
+      "category": "Biscuits",
+      "unit": "carton",
+      "pack_size": "1",
+      "purchase_price": "720.00",
+      "selling_price": "765.00",
+      "mrp": "840.00",
+      "reorder_level": "5",
+      "opening_stock": "18"
+    },
+    {
+      "name": "Aloo Bhujia 1kg",
+      "brand": "Haldiram",
+      "category": "Snacks",
+      "unit": "pkt",
+      "pack_size": "1",
+      "purchase_price": "190.00",
+      "selling_price": "205.00",
+      "mrp": "230.00",
+      "reorder_level": "15",
+      "opening_stock": "40"
+    },
+    {
+      "name": "Maggi Noodles Carton",
+      "brand": "Nestle",
+      "category": "Noodles",
+      "unit": "carton",
+      "pack_size": "1",
+      "purchase_price": "1020.00",
+      "selling_price": "1085.00",
+      "mrp": "1200.00",
+      "reorder_level": "4",
+      "opening_stock": "12"
+    },
+    {
+      "name": "Tata Salt 1kg",
+      "brand": "Tata",
+      "category": "Salt",
+      "unit": "pkt",
+      "pack_size": "1",
+      "purchase_price": "22.00",
+      "selling_price": "25.00",
+      "mrp": "28.00",
+      "reorder_level": "100",
+      "opening_stock": "300"
+    }
+  ],
+  "customers": [
+    {
+      "name": "Ramesh Sharma",
+      "shop_name": "Sharma General Store",
+      "phone": "9876500001",
+      "address": "12 Main Bazar",
+      "area": "Rajwada",
+      "gstin": "",
+      "credit_limit": "50000",
+      "opening_balance": "12500.00"
+    },
+    {
+      "name": "Anita Verma",
+      "shop_name": "Verma Kirana",
+      "phone": "9876500002",
+      "address": "Shop 4 Market Road",
+      "area": "Palasia",
+      "gstin": "",
+      "credit_limit": "30000",
+      "opening_balance": "0"
+    },
+    {
+      "name": "Big Mart Pvt Ltd",
+      "shop_name": "Big Mart",
+      "phone": "9876500003",
+      "address": "Near City Mall",
+      "area": "Vijay Nagar",
+      "gstin": "23ABCDE1234F1Z5",
+      "credit_limit": "300000",
+      "opening_balance": "84000.50"
+    },
+    {
+      "name": "Suresh Patel",
+      "shop_name": "Patel Provision",
+      "phone": "9876500004",
+      "address": "Gali No 3",
+      "area": "Sarafa",
+      "gstin": "",
+      "credit_limit": "20000",
+      "opening_balance": "4300.00"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT '' CHECK (char_length(display_name)<=100), avatar_url text NOT NULL DEFAULT '' CHECK (avatar_url='' OR avatar_url ~ '^https://'), created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT,INSERT ON public.profiles TO authenticated; GRANT UPDATE(display_name,avatar_url) ON public.profiles TO authenticated; GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_profile_read ON public.profiles FOR SELECT TO authenticated USING(id=auth.uid());
+CREATE POLICY own_profile_insert ON public.profiles FOR INSERT TO authenticated WITH CHECK(id=auth.uid());
+CREATE POLICY own_profile_update ON public.profiles FOR UPDATE TO authenticated USING(id=auth.uid()) WITH CHECK(id=auth.uid());
+CREATE FUNCTION public.create_account_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN INSERT INTO public.profiles(id,display_name,avatar_url) VALUES(NEW.id,left(coalesce(NEW.raw_user_meta_data->>'full_name',NEW.raw_user_meta_data->>'name',''),100),CASE WHEN coalesce(NEW.raw_user_meta_data->>'avatar_url','') ~ '^https://' THEN NEW.raw_user_meta_data->>'avatar_url' ELSE '' END) ON CONFLICT(id) DO NOTHING; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.create_account_profile() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER wholesale_account_profile AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_account_profile();
+INSERT INTO public.profiles(id,display_name,avatar_url) SELECT id,left(coalesce(raw_user_meta_data->>'full_name',raw_user_meta_data->>'name',''),100),CASE WHEN coalesce(raw_user_meta_data->>'avatar_url','') ~ '^https://' THEN raw_user_meta_data->>'avatar_url' ELSE '' END FROM auth.users ON CONFLICT(id) DO NOTHING;

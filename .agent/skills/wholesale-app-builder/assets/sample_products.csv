@@ -1,0 +1,11 @@
+name,brand,category,unit,pack_size,purchase_price,selling_price,mrp,reorder_level,opening_stock
+Basmati Rice 1kg,India Gate,Rice,pkt,1,110.00,118.00,130.00,50,200
+Wheat Atta 10kg,Aashirvaad,Atta,pkt,1,380.00,405.00,440.00,20,60
+Refined Oil 1L,Fortune,Oil,pkt,1,128.00,136.00,150.00,40,120
+Turmeric Powder 200g,Tata Sampann,Spices,pkt,1,52.00,58.00,65.00,30,90
+Almonds Loose,Local,Dry Fruits,kg,1,640.00,690.00,0,10,35.5
+Butter 500g,Amul,Dairy,pkt,1,255.00,270.00,285.00,20,48
+Good Day Biscuit Carton,Britannia,Biscuits,carton,1,720.00,765.00,840.00,5,18
+Aloo Bhujia 1kg,Haldiram,Snacks,pkt,1,190.00,205.00,230.00,15,40
+Maggi Noodles Carton,Nestle,Noodles,carton,1,1020.00,1085.00,1200.00,4,12
+Tata Salt 1kg,Tata,Salt,pkt,1,22.00,25.00,28.00,100,300

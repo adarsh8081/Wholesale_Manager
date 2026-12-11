@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796737015567,
+      "tag": "0000_wholesale_business_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796737666468,
+      "tag": "0001_wholesale_restore_backup",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796737777041,
+      "tag": "0002_protect_stock_and_prefer_invoice_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796737984952,
+      "tag": "0003_private_user_profiles",
+      "breakpoints": true
+    }
+  ]
+}

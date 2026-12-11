@@ -1,0 +1,124 @@
+{
+  "source": "code-archive",
+  "artifact": "wholesale-app-kit.zip",
+  "capabilities": [
+    {
+      "capability": "source code",
+      "source": "Archive contains a specification kit, no executable Flutter app",
+      "outcome": "recreate",
+      "status": "implemented",
+      "next_action": "Browser business workflows recreated; native specification parity remains separately pending."
+    },
+    {
+      "capability": "schema",
+      "source": "SQLite reference, 13 tables",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "13 Cloud tables created with owner isolation; atomic bill/payment/purchase operations and restore verified."
+    },
+    {
+      "capability": "records",
+      "source": "10 sample products and 4 sample customers; no production records",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "10 sample products and 4 sample customers shown only in demo. Attach production CSV/JSON or accept no existing records."
+    },
+    {
+      "capability": "auth identities",
+      "source": "PIN only; no auth user export",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Google/Lovable configured; temporary test session verified. Original account export absent; email verification/password migration not implemented because kit has no accounts."
+    },
+    {
+      "capability": "authorization",
+      "source": "Single-device private business",
+      "outcome": "recreate",
+      "status": "partially_verified",
+      "next_action": "Owner RLS and signed-out gate verified; second signed-in account isolation still needs verification."
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "No media or file exports",
+      "outcome": "not_detected",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "external providers",
+      "source": "No provider call sites or executable code",
+      "outcome": "not_detected",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "No application endpoints",
+      "outcome": "not_detected",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "callbacks and webhooks",
+      "source": "No application callbacks",
+      "outcome": "not_detected",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "schedules",
+      "source": "Android daily 9 AM local notification specified",
+      "outcome": "adapt",
+      "status": "blocked",
+      "next_action": "In-app alerts implemented. Native daily 9 AM notification requires an Android app outside Lovable."
+    },
+    {
+      "capability": "secrets",
+      "source": "No environment variables or credentials detected",
+      "outcome": "not_detected",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "native runtime",
+      "source": "Android/Flutter/SQLite offline-first; web explicitly excluded in original spec",
+      "outcome": "adapt",
+      "status": "blocked",
+      "next_action": "Lovable browser adaptation works. Android APK, offline SQLite, zero-server cost, PIN lock, Hindi and native share sheet are not reproduced."
+    },
+    {
+      "capability": "cutover",
+      "source": "No deployed application supplied",
+      "outcome": "not_detected",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "verification",
+      "source": "Source acceptance tests in documentation",
+      "outcome": "recreate",
+      "status": "partially_verified",
+      "next_action": "11 tests pass; signed-in bill 375, payment 100, due 275, stock restore, purchase 220, JSON backup restore verified as test user. Provider login by owner, GST scenarios, second-account access and large-data performance still pending."
+    },
+    {
+      "capability": "backup and PDF",
+      "source": "SQLite backup / PDF specification",
+      "outcome": "adapt",
+      "status": "verified",
+      "next_action": "JSON restore into empty Cloud workspace and English A4 invoice PDFs verified; native SQLite restore, Hindi PDF font and selectable A5 remain absent."
+    },
+    {
+      "capability": "business feature gaps",
+      "source": "Kit functional requirements",
+      "outcome": "recreate",
+      "status": "pending",
+      "next_action": "Hindi UI, PIN lock, customer monthly purchase grouping, optional per-line discounts, explicit selected-bill allocation UI, CSV import and scheduled notifications remain to implement or accept as omitted."
+    }
+  ],
+  "verification": {
+    "tests_passed": 11,
+    "browser_errors": 0,
+    "temporary_records_removed": true,
+    "signed_in_account": "temporary test user, not project owner"
+  }
+}
