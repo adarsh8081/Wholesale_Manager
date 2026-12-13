@@ -62,6 +62,8 @@ class Products extends Table {
       integer().named('stock_milli').withDefault(const Constant(0))();
   IntColumn get reorderLevelMilli =>
       integer().named('reorder_level_milli').withDefault(const Constant(0))();
+  TextColumn get barcode => text().nullable()();
+  TextColumn get imagePath => text().named('image_path').nullable()();
   IntColumn get isActive =>
       integer().named('is_active').withDefault(const Constant(1))();
   IntColumn get createdAt => integer().named('created_at')();
@@ -88,6 +90,7 @@ class Bills extends Table {
       integer().named('paid_paise').withDefault(const Constant(0))();
   TextColumn get status => text().withDefault(const Constant('UNPAID'))();
   TextColumn get notes => text().nullable()();
+  TextColumn get attachmentPath => text().named('attachment_path').nullable()();
   IntColumn get cancelledAt => integer().named('cancelled_at').nullable()();
   TextColumn get cancelReason => text().named('cancel_reason').nullable()();
   IntColumn get createdAt => integer().named('created_at')();
@@ -155,6 +158,7 @@ class Purchases extends Table {
       integer().named('paid_paise').withDefault(const Constant(0))();
   TextColumn get status => text().withDefault(const Constant('ACTIVE'))();
   TextColumn get notes => text().nullable()();
+  TextColumn get attachmentPath => text().named('attachment_path').nullable()();
   IntColumn get createdAt => integer().named('created_at')();
 }
 
@@ -221,6 +225,41 @@ class ErrorLog extends Table {
   TextColumn get stack => text().nullable()();
 }
 
+/// Offline-first local user profiles & credentials (User ID + salted SHA-256 password hash).
+class UserAccounts extends Table {
+  @override
+  String get tableName => 'user_accounts';
+
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get userId => text().named('user_id').unique()();
+  TextColumn get displayName => text().named('display_name')();
+  TextColumn get shopName => text().named('shop_name').nullable()();
+  TextColumn get phone => text().nullable()();
+  TextColumn get passwordHash => text().named('password_hash')();
+  TextColumn get passwordSalt => text().named('password_salt')();
+  TextColumn get avatarPath => text().named('avatar_path').nullable()();
+  IntColumn get isActive =>
+      integer().named('is_active').withDefault(const Constant(1))();
+  IntColumn get createdAt => integer().named('created_at')();
+}
+
+/// WhatsApp-style app-private media & document vault (bills, product photos, PDFs, local backups).
+class MediaAttachments extends Table {
+  @override
+  String get tableName => 'media_attachments';
+
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get entityType => text().named('entity_type')();
+  IntColumn get entityId => integer().named('entity_id').nullable()();
+  TextColumn get filePath => text().named('file_path')();
+  TextColumn get kind => text()();
+  TextColumn get title => text().nullable()();
+  TextColumn get extractedText => text().named('extracted_text').nullable()();
+  IntColumn get sizeBytes =>
+      integer().named('size_bytes').withDefault(const Constant(0))();
+  IntColumn get createdAt => integer().named('created_at')();
+}
+
 @DriftDatabase(
   tables: [
     Customers,
@@ -236,6 +275,8 @@ class ErrorLog extends Table {
     BillSequences,
     AppSettings,
     ErrorLog,
+    UserAccounts,
+    MediaAttachments,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -244,7 +285,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -252,6 +293,18 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await _createIndexes();
       await _seedDefaultSettings();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(products, products.barcode);
+        await m.addColumn(products, products.imagePath);
+        await m.addColumn(bills, bills.attachmentPath);
+        await m.addColumn(purchases, purchases.attachmentPath);
+        await m.createTable(userAccounts);
+        await m.createTable(mediaAttachments);
+        await _createV2Indexes();
+        await _seedV2Settings();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -277,6 +330,17 @@ class AppDatabase extends _$AppDatabase {
     for (final sql in indexes) {
       await customStatement(sql);
     }
+    await _createV2Indexes();
+  }
+
+  Future<void> _createV2Indexes() async {
+    const indexes = [
+      'CREATE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode)',
+      'CREATE INDEX IF NOT EXISTS idx_media_entity ON media_attachments(entity_type, entity_id)',
+    ];
+    for (final sql in indexes) {
+      await customStatement(sql);
+    }
   }
 
   Future<void> _seedDefaultSettings() async {
@@ -295,6 +359,8 @@ class AppDatabase extends _$AppDatabase {
       'notify_time': '09:00',
       'pin_hash': '',
       'pin_salt': '',
+      'biometrics_enabled': '0',
+      'active_user_id': '',
       'pdf_paper_size': 'A4',
       'last_backup_at': '0',
     };
@@ -306,6 +372,19 @@ class AppDatabase extends _$AppDatabase {
             .toList(),
       );
     });
+  }
+
+  Future<void> _seedV2Settings() async {
+    const v2Defaults = <String, String>{
+      'biometrics_enabled': '0',
+      'active_user_id': '',
+    };
+    for (final e in v2Defaults.entries) {
+      await customInsert(
+        'INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)',
+        variables: [Variable.withString(e.key), Variable.withString(e.value)],
+      );
+    }
   }
 
   /// Returns the SQLite database file path on disk.

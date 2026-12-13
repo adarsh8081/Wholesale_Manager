@@ -33,6 +33,7 @@ class BillDraft {
     this.initialPaymentPaise = 0,
     this.paymentMode = 'CASH',
     this.notes = '',
+    this.attachmentPath,
   });
 
   final int customerId;
@@ -43,6 +44,7 @@ class BillDraft {
   final int initialPaymentPaise;
   final String paymentMode;
   final String notes;
+  final String? attachmentPath;
 }
 
 class CreateBillResult {
@@ -224,6 +226,7 @@ class BillingService {
               paidPaise: const Value(0),
               status: Value(totals.totalPaise == 0 ? 'PAID' : 'UNPAID'),
               notes: Value(draft.notes.trim()),
+              attachmentPath: Value(draft.attachmentPath),
               createdAt: now,
             ),
           );

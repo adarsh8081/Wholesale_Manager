@@ -101,6 +101,7 @@ class PurchaseService {
     DateTime? purchaseDate,
     int paidPaise = 0,
     String notes = '',
+    String? attachmentPath,
     required List<PurchaseLineDraft> lines,
   }) async {
     if (lines.isEmpty) {
@@ -142,6 +143,7 @@ class PurchaseService {
               paidPaise: Value(paidPaise),
               status: const Value('ACTIVE'),
               notes: Value(notes.trim()),
+              attachmentPath: Value(attachmentPath),
               createdAt: now,
             ),
           );

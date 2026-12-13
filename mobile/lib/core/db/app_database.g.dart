@@ -1490,6 +1490,28 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _barcodeMeta = const VerificationMeta(
+    'barcode',
+  );
+  @override
+  late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
+    'barcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
   );
@@ -1539,6 +1561,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     mrpPaise,
     stockMilli,
     reorderLevelMilli,
+    barcode,
+    imagePath,
     isActive,
     createdAt,
     updatedAt,
@@ -1646,6 +1670,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         ),
       );
     }
+    if (data.containsKey('barcode')) {
+      context.handle(
+        _barcodeMeta,
+        barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
+      );
+    }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
     if (data.containsKey('is_active')) {
       context.handle(
         _isActiveMeta,
@@ -1729,6 +1765,14 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.int,
         data['${effectivePrefix}reorder_level_milli'],
       )!,
+      barcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}barcode'],
+      ),
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      ),
       isActive: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}is_active'],
@@ -1764,6 +1808,8 @@ class Product extends DataClass implements Insertable<Product> {
   final int mrpPaise;
   final int stockMilli;
   final int reorderLevelMilli;
+  final String? barcode;
+  final String? imagePath;
   final int isActive;
   final int createdAt;
   final int updatedAt;
@@ -1781,6 +1827,8 @@ class Product extends DataClass implements Insertable<Product> {
     required this.mrpPaise,
     required this.stockMilli,
     required this.reorderLevelMilli,
+    this.barcode,
+    this.imagePath,
     required this.isActive,
     required this.createdAt,
     required this.updatedAt,
@@ -1807,6 +1855,12 @@ class Product extends DataClass implements Insertable<Product> {
     map['mrp_paise'] = Variable<int>(mrpPaise);
     map['stock_milli'] = Variable<int>(stockMilli);
     map['reorder_level_milli'] = Variable<int>(reorderLevelMilli);
+    if (!nullToAbsent || barcode != null) {
+      map['barcode'] = Variable<String>(barcode);
+    }
+    if (!nullToAbsent || imagePath != null) {
+      map['image_path'] = Variable<String>(imagePath);
+    }
     map['is_active'] = Variable<int>(isActive);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
@@ -1832,6 +1886,12 @@ class Product extends DataClass implements Insertable<Product> {
       mrpPaise: Value(mrpPaise),
       stockMilli: Value(stockMilli),
       reorderLevelMilli: Value(reorderLevelMilli),
+      barcode: barcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(barcode),
+      imagePath: imagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagePath),
       isActive: Value(isActive),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1857,6 +1917,8 @@ class Product extends DataClass implements Insertable<Product> {
       mrpPaise: serializer.fromJson<int>(json['mrpPaise']),
       stockMilli: serializer.fromJson<int>(json['stockMilli']),
       reorderLevelMilli: serializer.fromJson<int>(json['reorderLevelMilli']),
+      barcode: serializer.fromJson<String?>(json['barcode']),
+      imagePath: serializer.fromJson<String?>(json['imagePath']),
       isActive: serializer.fromJson<int>(json['isActive']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -1879,6 +1941,8 @@ class Product extends DataClass implements Insertable<Product> {
       'mrpPaise': serializer.toJson<int>(mrpPaise),
       'stockMilli': serializer.toJson<int>(stockMilli),
       'reorderLevelMilli': serializer.toJson<int>(reorderLevelMilli),
+      'barcode': serializer.toJson<String?>(barcode),
+      'imagePath': serializer.toJson<String?>(imagePath),
       'isActive': serializer.toJson<int>(isActive),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -1899,6 +1963,8 @@ class Product extends DataClass implements Insertable<Product> {
     int? mrpPaise,
     int? stockMilli,
     int? reorderLevelMilli,
+    Value<String?> barcode = const Value.absent(),
+    Value<String?> imagePath = const Value.absent(),
     int? isActive,
     int? createdAt,
     int? updatedAt,
@@ -1916,6 +1982,8 @@ class Product extends DataClass implements Insertable<Product> {
     mrpPaise: mrpPaise ?? this.mrpPaise,
     stockMilli: stockMilli ?? this.stockMilli,
     reorderLevelMilli: reorderLevelMilli ?? this.reorderLevelMilli,
+    barcode: barcode.present ? barcode.value : this.barcode,
+    imagePath: imagePath.present ? imagePath.value : this.imagePath,
     isActive: isActive ?? this.isActive,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1945,6 +2013,8 @@ class Product extends DataClass implements Insertable<Product> {
       reorderLevelMilli: data.reorderLevelMilli.present
           ? data.reorderLevelMilli.value
           : this.reorderLevelMilli,
+      barcode: data.barcode.present ? data.barcode.value : this.barcode,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -1967,6 +2037,8 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('mrpPaise: $mrpPaise, ')
           ..write('stockMilli: $stockMilli, ')
           ..write('reorderLevelMilli: $reorderLevelMilli, ')
+          ..write('barcode: $barcode, ')
+          ..write('imagePath: $imagePath, ')
           ..write('isActive: $isActive, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -1989,6 +2061,8 @@ class Product extends DataClass implements Insertable<Product> {
     mrpPaise,
     stockMilli,
     reorderLevelMilli,
+    barcode,
+    imagePath,
     isActive,
     createdAt,
     updatedAt,
@@ -2010,6 +2084,8 @@ class Product extends DataClass implements Insertable<Product> {
           other.mrpPaise == this.mrpPaise &&
           other.stockMilli == this.stockMilli &&
           other.reorderLevelMilli == this.reorderLevelMilli &&
+          other.barcode == this.barcode &&
+          other.imagePath == this.imagePath &&
           other.isActive == this.isActive &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -2029,6 +2105,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<int> mrpPaise;
   final Value<int> stockMilli;
   final Value<int> reorderLevelMilli;
+  final Value<String?> barcode;
+  final Value<String?> imagePath;
   final Value<int> isActive;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -2046,6 +2124,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.mrpPaise = const Value.absent(),
     this.stockMilli = const Value.absent(),
     this.reorderLevelMilli = const Value.absent(),
+    this.barcode = const Value.absent(),
+    this.imagePath = const Value.absent(),
     this.isActive = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -2064,6 +2144,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.mrpPaise = const Value.absent(),
     this.stockMilli = const Value.absent(),
     this.reorderLevelMilli = const Value.absent(),
+    this.barcode = const Value.absent(),
+    this.imagePath = const Value.absent(),
     this.isActive = const Value.absent(),
     required int createdAt,
     required int updatedAt,
@@ -2085,6 +2167,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<int>? mrpPaise,
     Expression<int>? stockMilli,
     Expression<int>? reorderLevelMilli,
+    Expression<String>? barcode,
+    Expression<String>? imagePath,
     Expression<int>? isActive,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -2104,6 +2188,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (mrpPaise != null) 'mrp_paise': mrpPaise,
       if (stockMilli != null) 'stock_milli': stockMilli,
       if (reorderLevelMilli != null) 'reorder_level_milli': reorderLevelMilli,
+      if (barcode != null) 'barcode': barcode,
+      if (imagePath != null) 'image_path': imagePath,
       if (isActive != null) 'is_active': isActive,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -2124,6 +2210,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<int>? mrpPaise,
     Value<int>? stockMilli,
     Value<int>? reorderLevelMilli,
+    Value<String?>? barcode,
+    Value<String?>? imagePath,
     Value<int>? isActive,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -2142,6 +2230,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       mrpPaise: mrpPaise ?? this.mrpPaise,
       stockMilli: stockMilli ?? this.stockMilli,
       reorderLevelMilli: reorderLevelMilli ?? this.reorderLevelMilli,
+      barcode: barcode ?? this.barcode,
+      imagePath: imagePath ?? this.imagePath,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -2190,6 +2280,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (reorderLevelMilli.present) {
       map['reorder_level_milli'] = Variable<int>(reorderLevelMilli.value);
     }
+    if (barcode.present) {
+      map['barcode'] = Variable<String>(barcode.value);
+    }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
     if (isActive.present) {
       map['is_active'] = Variable<int>(isActive.value);
     }
@@ -2218,6 +2314,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('mrpPaise: $mrpPaise, ')
           ..write('stockMilli: $stockMilli, ')
           ..write('reorderLevelMilli: $reorderLevelMilli, ')
+          ..write('barcode: $barcode, ')
+          ..write('imagePath: $imagePath, ')
           ..write('isActive: $isActive, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -2388,6 +2486,17 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _attachmentPathMeta = const VerificationMeta(
+    'attachmentPath',
+  );
+  @override
+  late final GeneratedColumn<String> attachmentPath = GeneratedColumn<String>(
+    'attachment_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _cancelledAtMeta = const VerificationMeta(
     'cancelledAt',
   );
@@ -2437,6 +2546,7 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
     paidPaise,
     status,
     notes,
+    attachmentPath,
     cancelledAt,
     cancelReason,
     createdAt,
@@ -2552,6 +2662,15 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('attachment_path')) {
+      context.handle(
+        _attachmentPathMeta,
+        attachmentPath.isAcceptableOrUnknown(
+          data['attachment_path']!,
+          _attachmentPathMeta,
+        ),
+      );
+    }
     if (data.containsKey('cancelled_at')) {
       context.handle(
         _cancelledAtMeta,
@@ -2643,6 +2762,10 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      attachmentPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachment_path'],
+      ),
       cancelledAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}cancelled_at'],
@@ -2679,6 +2802,7 @@ class Bill extends DataClass implements Insertable<Bill> {
   final int paidPaise;
   final String status;
   final String? notes;
+  final String? attachmentPath;
   final int? cancelledAt;
   final String? cancelReason;
   final int createdAt;
@@ -2697,6 +2821,7 @@ class Bill extends DataClass implements Insertable<Bill> {
     required this.paidPaise,
     required this.status,
     this.notes,
+    this.attachmentPath,
     this.cancelledAt,
     this.cancelReason,
     required this.createdAt,
@@ -2721,6 +2846,9 @@ class Bill extends DataClass implements Insertable<Bill> {
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || attachmentPath != null) {
+      map['attachment_path'] = Variable<String>(attachmentPath);
     }
     if (!nullToAbsent || cancelledAt != null) {
       map['cancelled_at'] = Variable<int>(cancelledAt);
@@ -2752,6 +2880,9 @@ class Bill extends DataClass implements Insertable<Bill> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      attachmentPath: attachmentPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attachmentPath),
       cancelledAt: cancelledAt == null && nullToAbsent
           ? const Value.absent()
           : Value(cancelledAt),
@@ -2782,6 +2913,7 @@ class Bill extends DataClass implements Insertable<Bill> {
       paidPaise: serializer.fromJson<int>(json['paidPaise']),
       status: serializer.fromJson<String>(json['status']),
       notes: serializer.fromJson<String?>(json['notes']),
+      attachmentPath: serializer.fromJson<String?>(json['attachmentPath']),
       cancelledAt: serializer.fromJson<int?>(json['cancelledAt']),
       cancelReason: serializer.fromJson<String?>(json['cancelReason']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -2805,6 +2937,7 @@ class Bill extends DataClass implements Insertable<Bill> {
       'paidPaise': serializer.toJson<int>(paidPaise),
       'status': serializer.toJson<String>(status),
       'notes': serializer.toJson<String?>(notes),
+      'attachmentPath': serializer.toJson<String?>(attachmentPath),
       'cancelledAt': serializer.toJson<int?>(cancelledAt),
       'cancelReason': serializer.toJson<String?>(cancelReason),
       'createdAt': serializer.toJson<int>(createdAt),
@@ -2826,6 +2959,7 @@ class Bill extends DataClass implements Insertable<Bill> {
     int? paidPaise,
     String? status,
     Value<String?> notes = const Value.absent(),
+    Value<String?> attachmentPath = const Value.absent(),
     Value<int?> cancelledAt = const Value.absent(),
     Value<String?> cancelReason = const Value.absent(),
     int? createdAt,
@@ -2844,6 +2978,9 @@ class Bill extends DataClass implements Insertable<Bill> {
     paidPaise: paidPaise ?? this.paidPaise,
     status: status ?? this.status,
     notes: notes.present ? notes.value : this.notes,
+    attachmentPath: attachmentPath.present
+        ? attachmentPath.value
+        : this.attachmentPath,
     cancelledAt: cancelledAt.present ? cancelledAt.value : this.cancelledAt,
     cancelReason: cancelReason.present ? cancelReason.value : this.cancelReason,
     createdAt: createdAt ?? this.createdAt,
@@ -2874,6 +3011,9 @@ class Bill extends DataClass implements Insertable<Bill> {
       paidPaise: data.paidPaise.present ? data.paidPaise.value : this.paidPaise,
       status: data.status.present ? data.status.value : this.status,
       notes: data.notes.present ? data.notes.value : this.notes,
+      attachmentPath: data.attachmentPath.present
+          ? data.attachmentPath.value
+          : this.attachmentPath,
       cancelledAt: data.cancelledAt.present
           ? data.cancelledAt.value
           : this.cancelledAt,
@@ -2901,6 +3041,7 @@ class Bill extends DataClass implements Insertable<Bill> {
           ..write('paidPaise: $paidPaise, ')
           ..write('status: $status, ')
           ..write('notes: $notes, ')
+          ..write('attachmentPath: $attachmentPath, ')
           ..write('cancelledAt: $cancelledAt, ')
           ..write('cancelReason: $cancelReason, ')
           ..write('createdAt: $createdAt')
@@ -2924,6 +3065,7 @@ class Bill extends DataClass implements Insertable<Bill> {
     paidPaise,
     status,
     notes,
+    attachmentPath,
     cancelledAt,
     cancelReason,
     createdAt,
@@ -2946,6 +3088,7 @@ class Bill extends DataClass implements Insertable<Bill> {
           other.paidPaise == this.paidPaise &&
           other.status == this.status &&
           other.notes == this.notes &&
+          other.attachmentPath == this.attachmentPath &&
           other.cancelledAt == this.cancelledAt &&
           other.cancelReason == this.cancelReason &&
           other.createdAt == this.createdAt);
@@ -2966,6 +3109,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
   final Value<int> paidPaise;
   final Value<String> status;
   final Value<String?> notes;
+  final Value<String?> attachmentPath;
   final Value<int?> cancelledAt;
   final Value<String?> cancelReason;
   final Value<int> createdAt;
@@ -2984,6 +3128,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     this.paidPaise = const Value.absent(),
     this.status = const Value.absent(),
     this.notes = const Value.absent(),
+    this.attachmentPath = const Value.absent(),
     this.cancelledAt = const Value.absent(),
     this.cancelReason = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -3003,6 +3148,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     this.paidPaise = const Value.absent(),
     this.status = const Value.absent(),
     this.notes = const Value.absent(),
+    this.attachmentPath = const Value.absent(),
     this.cancelledAt = const Value.absent(),
     this.cancelReason = const Value.absent(),
     required int createdAt,
@@ -3028,6 +3174,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     Expression<int>? paidPaise,
     Expression<String>? status,
     Expression<String>? notes,
+    Expression<String>? attachmentPath,
     Expression<int>? cancelledAt,
     Expression<String>? cancelReason,
     Expression<int>? createdAt,
@@ -3047,6 +3194,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
       if (paidPaise != null) 'paid_paise': paidPaise,
       if (status != null) 'status': status,
       if (notes != null) 'notes': notes,
+      if (attachmentPath != null) 'attachment_path': attachmentPath,
       if (cancelledAt != null) 'cancelled_at': cancelledAt,
       if (cancelReason != null) 'cancel_reason': cancelReason,
       if (createdAt != null) 'created_at': createdAt,
@@ -3068,6 +3216,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     Value<int>? paidPaise,
     Value<String>? status,
     Value<String?>? notes,
+    Value<String?>? attachmentPath,
     Value<int?>? cancelledAt,
     Value<String?>? cancelReason,
     Value<int>? createdAt,
@@ -3087,6 +3236,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
       paidPaise: paidPaise ?? this.paidPaise,
       status: status ?? this.status,
       notes: notes ?? this.notes,
+      attachmentPath: attachmentPath ?? this.attachmentPath,
       cancelledAt: cancelledAt ?? this.cancelledAt,
       cancelReason: cancelReason ?? this.cancelReason,
       createdAt: createdAt ?? this.createdAt,
@@ -3138,6 +3288,9 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (attachmentPath.present) {
+      map['attachment_path'] = Variable<String>(attachmentPath.value);
+    }
     if (cancelledAt.present) {
       map['cancelled_at'] = Variable<int>(cancelledAt.value);
     }
@@ -3167,6 +3320,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
           ..write('paidPaise: $paidPaise, ')
           ..write('status: $status, ')
           ..write('notes: $notes, ')
+          ..write('attachmentPath: $attachmentPath, ')
           ..write('cancelledAt: $cancelledAt, ')
           ..write('cancelReason: $cancelReason, ')
           ..write('createdAt: $createdAt')
@@ -4986,6 +5140,17 @@ class $PurchasesTable extends Purchases
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _attachmentPathMeta = const VerificationMeta(
+    'attachmentPath',
+  );
+  @override
+  late final GeneratedColumn<String> attachmentPath = GeneratedColumn<String>(
+    'attachment_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -5007,6 +5172,7 @@ class $PurchasesTable extends Purchases
     paidPaise,
     status,
     notes,
+    attachmentPath,
     createdAt,
   ];
   @override
@@ -5073,6 +5239,15 @@ class $PurchasesTable extends Purchases
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('attachment_path')) {
+      context.handle(
+        _attachmentPathMeta,
+        attachmentPath.isAcceptableOrUnknown(
+          data['attachment_path']!,
+          _attachmentPathMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -5122,6 +5297,10 @@ class $PurchasesTable extends Purchases
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      attachmentPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachment_path'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -5144,6 +5323,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
   final int paidPaise;
   final String status;
   final String? notes;
+  final String? attachmentPath;
   final int createdAt;
   const Purchase({
     required this.id,
@@ -5154,6 +5334,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     required this.paidPaise,
     required this.status,
     this.notes,
+    this.attachmentPath,
     required this.createdAt,
   });
   @override
@@ -5172,6 +5353,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || attachmentPath != null) {
+      map['attachment_path'] = Variable<String>(attachmentPath);
     }
     map['created_at'] = Variable<int>(createdAt);
     return map;
@@ -5193,6 +5377,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      attachmentPath: attachmentPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attachmentPath),
       createdAt: Value(createdAt),
     );
   }
@@ -5211,6 +5398,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       paidPaise: serializer.fromJson<int>(json['paidPaise']),
       status: serializer.fromJson<String>(json['status']),
       notes: serializer.fromJson<String?>(json['notes']),
+      attachmentPath: serializer.fromJson<String?>(json['attachmentPath']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
   }
@@ -5226,6 +5414,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       'paidPaise': serializer.toJson<int>(paidPaise),
       'status': serializer.toJson<String>(status),
       'notes': serializer.toJson<String?>(notes),
+      'attachmentPath': serializer.toJson<String?>(attachmentPath),
       'createdAt': serializer.toJson<int>(createdAt),
     };
   }
@@ -5239,6 +5428,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     int? paidPaise,
     String? status,
     Value<String?> notes = const Value.absent(),
+    Value<String?> attachmentPath = const Value.absent(),
     int? createdAt,
   }) => Purchase(
     id: id ?? this.id,
@@ -5249,6 +5439,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     paidPaise: paidPaise ?? this.paidPaise,
     status: status ?? this.status,
     notes: notes.present ? notes.value : this.notes,
+    attachmentPath: attachmentPath.present
+        ? attachmentPath.value
+        : this.attachmentPath,
     createdAt: createdAt ?? this.createdAt,
   );
   Purchase copyWithCompanion(PurchasesCompanion data) {
@@ -5267,6 +5460,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       paidPaise: data.paidPaise.present ? data.paidPaise.value : this.paidPaise,
       status: data.status.present ? data.status.value : this.status,
       notes: data.notes.present ? data.notes.value : this.notes,
+      attachmentPath: data.attachmentPath.present
+          ? data.attachmentPath.value
+          : this.attachmentPath,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -5282,6 +5478,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
           ..write('paidPaise: $paidPaise, ')
           ..write('status: $status, ')
           ..write('notes: $notes, ')
+          ..write('attachmentPath: $attachmentPath, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -5297,6 +5494,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     paidPaise,
     status,
     notes,
+    attachmentPath,
     createdAt,
   );
   @override
@@ -5311,6 +5509,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
           other.paidPaise == this.paidPaise &&
           other.status == this.status &&
           other.notes == this.notes &&
+          other.attachmentPath == this.attachmentPath &&
           other.createdAt == this.createdAt);
 }
 
@@ -5323,6 +5522,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
   final Value<int> paidPaise;
   final Value<String> status;
   final Value<String?> notes;
+  final Value<String?> attachmentPath;
   final Value<int> createdAt;
   const PurchasesCompanion({
     this.id = const Value.absent(),
@@ -5333,6 +5533,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     this.paidPaise = const Value.absent(),
     this.status = const Value.absent(),
     this.notes = const Value.absent(),
+    this.attachmentPath = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   PurchasesCompanion.insert({
@@ -5344,6 +5545,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     this.paidPaise = const Value.absent(),
     this.status = const Value.absent(),
     this.notes = const Value.absent(),
+    this.attachmentPath = const Value.absent(),
     required int createdAt,
   }) : purchaseDate = Value(purchaseDate),
        totalPaise = Value(totalPaise),
@@ -5357,6 +5559,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     Expression<int>? paidPaise,
     Expression<String>? status,
     Expression<String>? notes,
+    Expression<String>? attachmentPath,
     Expression<int>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -5368,6 +5571,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
       if (paidPaise != null) 'paid_paise': paidPaise,
       if (status != null) 'status': status,
       if (notes != null) 'notes': notes,
+      if (attachmentPath != null) 'attachment_path': attachmentPath,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -5381,6 +5585,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     Value<int>? paidPaise,
     Value<String>? status,
     Value<String?>? notes,
+    Value<String?>? attachmentPath,
     Value<int>? createdAt,
   }) {
     return PurchasesCompanion(
@@ -5392,6 +5597,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
       paidPaise: paidPaise ?? this.paidPaise,
       status: status ?? this.status,
       notes: notes ?? this.notes,
+      attachmentPath: attachmentPath ?? this.attachmentPath,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -5423,6 +5629,9 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (attachmentPath.present) {
+      map['attachment_path'] = Variable<String>(attachmentPath.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -5440,6 +5649,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
           ..write('paidPaise: $paidPaise, ')
           ..write('status: $status, ')
           ..write('notes: $notes, ')
+          ..write('attachmentPath: $attachmentPath, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -7121,6 +7331,1175 @@ class ErrorLogCompanion extends UpdateCompanion<ErrorLogData> {
   }
 }
 
+class $UserAccountsTable extends UserAccounts
+    with TableInfo<$UserAccountsTable, UserAccount> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserAccountsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shopNameMeta = const VerificationMeta(
+    'shopName',
+  );
+  @override
+  late final GeneratedColumn<String> shopName = GeneratedColumn<String>(
+    'shop_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _passwordHashMeta = const VerificationMeta(
+    'passwordHash',
+  );
+  @override
+  late final GeneratedColumn<String> passwordHash = GeneratedColumn<String>(
+    'password_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passwordSaltMeta = const VerificationMeta(
+    'passwordSalt',
+  );
+  @override
+  late final GeneratedColumn<String> passwordSalt = GeneratedColumn<String>(
+    'password_salt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _avatarPathMeta = const VerificationMeta(
+    'avatarPath',
+  );
+  @override
+  late final GeneratedColumn<String> avatarPath = GeneratedColumn<String>(
+    'avatar_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<int> isActive = GeneratedColumn<int>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    displayName,
+    shopName,
+    phone,
+    passwordHash,
+    passwordSalt,
+    avatarPath,
+    isActive,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_accounts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserAccount> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('shop_name')) {
+      context.handle(
+        _shopNameMeta,
+        shopName.isAcceptableOrUnknown(data['shop_name']!, _shopNameMeta),
+      );
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('password_hash')) {
+      context.handle(
+        _passwordHashMeta,
+        passwordHash.isAcceptableOrUnknown(
+          data['password_hash']!,
+          _passwordHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_passwordHashMeta);
+    }
+    if (data.containsKey('password_salt')) {
+      context.handle(
+        _passwordSaltMeta,
+        passwordSalt.isAcceptableOrUnknown(
+          data['password_salt']!,
+          _passwordSaltMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_passwordSaltMeta);
+    }
+    if (data.containsKey('avatar_path')) {
+      context.handle(
+        _avatarPathMeta,
+        avatarPath.isAcceptableOrUnknown(data['avatar_path']!, _avatarPathMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserAccount map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserAccount(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      shopName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shop_name'],
+      ),
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      passwordHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}password_hash'],
+      )!,
+      passwordSalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}password_salt'],
+      )!,
+      avatarPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_path'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UserAccountsTable createAlias(String alias) {
+    return $UserAccountsTable(attachedDatabase, alias);
+  }
+}
+
+class UserAccount extends DataClass implements Insertable<UserAccount> {
+  final int id;
+  final String userId;
+  final String displayName;
+  final String? shopName;
+  final String? phone;
+  final String passwordHash;
+  final String passwordSalt;
+  final String? avatarPath;
+  final int isActive;
+  final int createdAt;
+  const UserAccount({
+    required this.id,
+    required this.userId,
+    required this.displayName,
+    this.shopName,
+    this.phone,
+    required this.passwordHash,
+    required this.passwordSalt,
+    this.avatarPath,
+    required this.isActive,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || shopName != null) {
+      map['shop_name'] = Variable<String>(shopName);
+    }
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    map['password_hash'] = Variable<String>(passwordHash);
+    map['password_salt'] = Variable<String>(passwordSalt);
+    if (!nullToAbsent || avatarPath != null) {
+      map['avatar_path'] = Variable<String>(avatarPath);
+    }
+    map['is_active'] = Variable<int>(isActive);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  UserAccountsCompanion toCompanion(bool nullToAbsent) {
+    return UserAccountsCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      displayName: Value(displayName),
+      shopName: shopName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shopName),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      passwordHash: Value(passwordHash),
+      passwordSalt: Value(passwordSalt),
+      avatarPath: avatarPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarPath),
+      isActive: Value(isActive),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory UserAccount.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserAccount(
+      id: serializer.fromJson<int>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      shopName: serializer.fromJson<String?>(json['shopName']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      passwordHash: serializer.fromJson<String>(json['passwordHash']),
+      passwordSalt: serializer.fromJson<String>(json['passwordSalt']),
+      avatarPath: serializer.fromJson<String?>(json['avatarPath']),
+      isActive: serializer.fromJson<int>(json['isActive']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'userId': serializer.toJson<String>(userId),
+      'displayName': serializer.toJson<String>(displayName),
+      'shopName': serializer.toJson<String?>(shopName),
+      'phone': serializer.toJson<String?>(phone),
+      'passwordHash': serializer.toJson<String>(passwordHash),
+      'passwordSalt': serializer.toJson<String>(passwordSalt),
+      'avatarPath': serializer.toJson<String?>(avatarPath),
+      'isActive': serializer.toJson<int>(isActive),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  UserAccount copyWith({
+    int? id,
+    String? userId,
+    String? displayName,
+    Value<String?> shopName = const Value.absent(),
+    Value<String?> phone = const Value.absent(),
+    String? passwordHash,
+    String? passwordSalt,
+    Value<String?> avatarPath = const Value.absent(),
+    int? isActive,
+    int? createdAt,
+  }) => UserAccount(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    displayName: displayName ?? this.displayName,
+    shopName: shopName.present ? shopName.value : this.shopName,
+    phone: phone.present ? phone.value : this.phone,
+    passwordHash: passwordHash ?? this.passwordHash,
+    passwordSalt: passwordSalt ?? this.passwordSalt,
+    avatarPath: avatarPath.present ? avatarPath.value : this.avatarPath,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  UserAccount copyWithCompanion(UserAccountsCompanion data) {
+    return UserAccount(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      shopName: data.shopName.present ? data.shopName.value : this.shopName,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      passwordHash: data.passwordHash.present
+          ? data.passwordHash.value
+          : this.passwordHash,
+      passwordSalt: data.passwordSalt.present
+          ? data.passwordSalt.value
+          : this.passwordSalt,
+      avatarPath: data.avatarPath.present
+          ? data.avatarPath.value
+          : this.avatarPath,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserAccount(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('displayName: $displayName, ')
+          ..write('shopName: $shopName, ')
+          ..write('phone: $phone, ')
+          ..write('passwordHash: $passwordHash, ')
+          ..write('passwordSalt: $passwordSalt, ')
+          ..write('avatarPath: $avatarPath, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    displayName,
+    shopName,
+    phone,
+    passwordHash,
+    passwordSalt,
+    avatarPath,
+    isActive,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserAccount &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.displayName == this.displayName &&
+          other.shopName == this.shopName &&
+          other.phone == this.phone &&
+          other.passwordHash == this.passwordHash &&
+          other.passwordSalt == this.passwordSalt &&
+          other.avatarPath == this.avatarPath &&
+          other.isActive == this.isActive &&
+          other.createdAt == this.createdAt);
+}
+
+class UserAccountsCompanion extends UpdateCompanion<UserAccount> {
+  final Value<int> id;
+  final Value<String> userId;
+  final Value<String> displayName;
+  final Value<String?> shopName;
+  final Value<String?> phone;
+  final Value<String> passwordHash;
+  final Value<String> passwordSalt;
+  final Value<String?> avatarPath;
+  final Value<int> isActive;
+  final Value<int> createdAt;
+  const UserAccountsCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.shopName = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.passwordHash = const Value.absent(),
+    this.passwordSalt = const Value.absent(),
+    this.avatarPath = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  UserAccountsCompanion.insert({
+    this.id = const Value.absent(),
+    required String userId,
+    required String displayName,
+    this.shopName = const Value.absent(),
+    this.phone = const Value.absent(),
+    required String passwordHash,
+    required String passwordSalt,
+    this.avatarPath = const Value.absent(),
+    this.isActive = const Value.absent(),
+    required int createdAt,
+  }) : userId = Value(userId),
+       displayName = Value(displayName),
+       passwordHash = Value(passwordHash),
+       passwordSalt = Value(passwordSalt),
+       createdAt = Value(createdAt);
+  static Insertable<UserAccount> custom({
+    Expression<int>? id,
+    Expression<String>? userId,
+    Expression<String>? displayName,
+    Expression<String>? shopName,
+    Expression<String>? phone,
+    Expression<String>? passwordHash,
+    Expression<String>? passwordSalt,
+    Expression<String>? avatarPath,
+    Expression<int>? isActive,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (displayName != null) 'display_name': displayName,
+      if (shopName != null) 'shop_name': shopName,
+      if (phone != null) 'phone': phone,
+      if (passwordHash != null) 'password_hash': passwordHash,
+      if (passwordSalt != null) 'password_salt': passwordSalt,
+      if (avatarPath != null) 'avatar_path': avatarPath,
+      if (isActive != null) 'is_active': isActive,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  UserAccountsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? userId,
+    Value<String>? displayName,
+    Value<String?>? shopName,
+    Value<String?>? phone,
+    Value<String>? passwordHash,
+    Value<String>? passwordSalt,
+    Value<String?>? avatarPath,
+    Value<int>? isActive,
+    Value<int>? createdAt,
+  }) {
+    return UserAccountsCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      displayName: displayName ?? this.displayName,
+      shopName: shopName ?? this.shopName,
+      phone: phone ?? this.phone,
+      passwordHash: passwordHash ?? this.passwordHash,
+      passwordSalt: passwordSalt ?? this.passwordSalt,
+      avatarPath: avatarPath ?? this.avatarPath,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (shopName.present) {
+      map['shop_name'] = Variable<String>(shopName.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (passwordHash.present) {
+      map['password_hash'] = Variable<String>(passwordHash.value);
+    }
+    if (passwordSalt.present) {
+      map['password_salt'] = Variable<String>(passwordSalt.value);
+    }
+    if (avatarPath.present) {
+      map['avatar_path'] = Variable<String>(avatarPath.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<int>(isActive.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserAccountsCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('displayName: $displayName, ')
+          ..write('shopName: $shopName, ')
+          ..write('phone: $phone, ')
+          ..write('passwordHash: $passwordHash, ')
+          ..write('passwordSalt: $passwordSalt, ')
+          ..write('avatarPath: $avatarPath, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MediaAttachmentsTable extends MediaAttachments
+    with TableInfo<$MediaAttachmentsTable, MediaAttachment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MediaAttachmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<int> entityId = GeneratedColumn<int>(
+    'entity_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _extractedTextMeta = const VerificationMeta(
+    'extractedText',
+  );
+  @override
+  late final GeneratedColumn<String> extractedText = GeneratedColumn<String>(
+    'extracted_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    entityType,
+    entityId,
+    filePath,
+    kind,
+    title,
+    extractedText,
+    sizeBytes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'media_attachments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MediaAttachment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('extracted_text')) {
+      context.handle(
+        _extractedTextMeta,
+        extractedText.isAcceptableOrUnknown(
+          data['extracted_text']!,
+          _extractedTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MediaAttachment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MediaAttachment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entity_id'],
+      ),
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      extractedText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extracted_text'],
+      ),
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MediaAttachmentsTable createAlias(String alias) {
+    return $MediaAttachmentsTable(attachedDatabase, alias);
+  }
+}
+
+class MediaAttachment extends DataClass implements Insertable<MediaAttachment> {
+  final int id;
+  final String entityType;
+  final int? entityId;
+  final String filePath;
+  final String kind;
+  final String? title;
+  final String? extractedText;
+  final int sizeBytes;
+  final int createdAt;
+  const MediaAttachment({
+    required this.id,
+    required this.entityType,
+    this.entityId,
+    required this.filePath,
+    required this.kind,
+    this.title,
+    this.extractedText,
+    required this.sizeBytes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['entity_type'] = Variable<String>(entityType);
+    if (!nullToAbsent || entityId != null) {
+      map['entity_id'] = Variable<int>(entityId);
+    }
+    map['file_path'] = Variable<String>(filePath);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || extractedText != null) {
+      map['extracted_text'] = Variable<String>(extractedText);
+    }
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  MediaAttachmentsCompanion toCompanion(bool nullToAbsent) {
+    return MediaAttachmentsCompanion(
+      id: Value(id),
+      entityType: Value(entityType),
+      entityId: entityId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entityId),
+      filePath: Value(filePath),
+      kind: Value(kind),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      extractedText: extractedText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extractedText),
+      sizeBytes: Value(sizeBytes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory MediaAttachment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MediaAttachment(
+      id: serializer.fromJson<int>(json['id']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<int?>(json['entityId']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      kind: serializer.fromJson<String>(json['kind']),
+      title: serializer.fromJson<String?>(json['title']),
+      extractedText: serializer.fromJson<String?>(json['extractedText']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<int?>(entityId),
+      'filePath': serializer.toJson<String>(filePath),
+      'kind': serializer.toJson<String>(kind),
+      'title': serializer.toJson<String?>(title),
+      'extractedText': serializer.toJson<String?>(extractedText),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  MediaAttachment copyWith({
+    int? id,
+    String? entityType,
+    Value<int?> entityId = const Value.absent(),
+    String? filePath,
+    String? kind,
+    Value<String?> title = const Value.absent(),
+    Value<String?> extractedText = const Value.absent(),
+    int? sizeBytes,
+    int? createdAt,
+  }) => MediaAttachment(
+    id: id ?? this.id,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId.present ? entityId.value : this.entityId,
+    filePath: filePath ?? this.filePath,
+    kind: kind ?? this.kind,
+    title: title.present ? title.value : this.title,
+    extractedText: extractedText.present
+        ? extractedText.value
+        : this.extractedText,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  MediaAttachment copyWithCompanion(MediaAttachmentsCompanion data) {
+    return MediaAttachment(
+      id: data.id.present ? data.id.value : this.id,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      extractedText: data.extractedText.present
+          ? data.extractedText.value
+          : this.extractedText,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MediaAttachment(')
+          ..write('id: $id, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('filePath: $filePath, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('extractedText: $extractedText, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    entityType,
+    entityId,
+    filePath,
+    kind,
+    title,
+    extractedText,
+    sizeBytes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MediaAttachment &&
+          other.id == this.id &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.filePath == this.filePath &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.extractedText == this.extractedText &&
+          other.sizeBytes == this.sizeBytes &&
+          other.createdAt == this.createdAt);
+}
+
+class MediaAttachmentsCompanion extends UpdateCompanion<MediaAttachment> {
+  final Value<int> id;
+  final Value<String> entityType;
+  final Value<int?> entityId;
+  final Value<String> filePath;
+  final Value<String> kind;
+  final Value<String?> title;
+  final Value<String?> extractedText;
+  final Value<int> sizeBytes;
+  final Value<int> createdAt;
+  const MediaAttachmentsCompanion({
+    this.id = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.extractedText = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  MediaAttachmentsCompanion.insert({
+    this.id = const Value.absent(),
+    required String entityType,
+    this.entityId = const Value.absent(),
+    required String filePath,
+    required String kind,
+    this.title = const Value.absent(),
+    this.extractedText = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    required int createdAt,
+  }) : entityType = Value(entityType),
+       filePath = Value(filePath),
+       kind = Value(kind),
+       createdAt = Value(createdAt);
+  static Insertable<MediaAttachment> custom({
+    Expression<int>? id,
+    Expression<String>? entityType,
+    Expression<int>? entityId,
+    Expression<String>? filePath,
+    Expression<String>? kind,
+    Expression<String>? title,
+    Expression<String>? extractedText,
+    Expression<int>? sizeBytes,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (filePath != null) 'file_path': filePath,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (extractedText != null) 'extracted_text': extractedText,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  MediaAttachmentsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? entityType,
+    Value<int?>? entityId,
+    Value<String>? filePath,
+    Value<String>? kind,
+    Value<String?>? title,
+    Value<String?>? extractedText,
+    Value<int>? sizeBytes,
+    Value<int>? createdAt,
+  }) {
+    return MediaAttachmentsCompanion(
+      id: id ?? this.id,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      filePath: filePath ?? this.filePath,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      extractedText: extractedText ?? this.extractedText,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<int>(entityId.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (extractedText.present) {
+      map['extracted_text'] = Variable<String>(extractedText.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MediaAttachmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('filePath: $filePath, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('extractedText: $extractedText, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7138,6 +8517,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BillSequencesTable billSequences = $BillSequencesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $ErrorLogTable errorLog = $ErrorLogTable(this);
+  late final $UserAccountsTable userAccounts = $UserAccountsTable(this);
+  late final $MediaAttachmentsTable mediaAttachments = $MediaAttachmentsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7156,6 +8539,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     billSequences,
     appSettings,
     errorLog,
+    userAccounts,
+    mediaAttachments,
   ];
 }
 
@@ -8103,6 +9488,8 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<int> mrpPaise,
   Value<int> stockMilli,
   Value<int> reorderLevelMilli,
+  Value<String?> barcode,
+  Value<String?> imagePath,
   Value<int> isActive,
   required int createdAt,
   required int updatedAt,
@@ -8121,6 +9508,8 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<int> mrpPaise,
   Value<int> stockMilli,
   Value<int> reorderLevelMilli,
+  Value<String?> barcode,
+  Value<String?> imagePath,
   Value<int> isActive,
   Value<int> createdAt,
   Value<int> updatedAt,
@@ -8256,6 +9645,16 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<int> get reorderLevelMilli => $composableBuilder(
     column: $table.reorderLevelMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8424,6 +9823,16 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get isActive => $composableBuilder(
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
@@ -8497,6 +9906,12 @@ class $$ProductsTableAnnotationComposer
     column: $table.reorderLevelMilli,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get barcode =>
+      $composableBuilder(column: $table.barcode, builder: (column) => column);
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
 
   GeneratedColumn<int> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
@@ -8628,6 +10043,8 @@ class $$ProductsTableTableManager
                 Value<int> mrpPaise = const Value.absent(),
                 Value<int> stockMilli = const Value.absent(),
                 Value<int> reorderLevelMilli = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
                 Value<int> isActive = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -8645,6 +10062,8 @@ class $$ProductsTableTableManager
                 mrpPaise: mrpPaise,
                 stockMilli: stockMilli,
                 reorderLevelMilli: reorderLevelMilli,
+                barcode: barcode,
+                imagePath: imagePath,
                 isActive: isActive,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -8664,6 +10083,8 @@ class $$ProductsTableTableManager
                 Value<int> mrpPaise = const Value.absent(),
                 Value<int> stockMilli = const Value.absent(),
                 Value<int> reorderLevelMilli = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
                 Value<int> isActive = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
@@ -8681,6 +10102,8 @@ class $$ProductsTableTableManager
                 mrpPaise: mrpPaise,
                 stockMilli: stockMilli,
                 reorderLevelMilli: reorderLevelMilli,
+                barcode: barcode,
+                imagePath: imagePath,
                 isActive: isActive,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -8810,6 +10233,7 @@ typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
   Value<int> paidPaise,
   Value<String> status,
   Value<String?> notes,
+  Value<String?> attachmentPath,
   Value<int?> cancelledAt,
   Value<String?> cancelReason,
   required int createdAt,
@@ -8829,6 +10253,7 @@ typedef $$BillsTableUpdateCompanionBuilder = BillsCompanion Function({
   Value<int> paidPaise,
   Value<String> status,
   Value<String?> notes,
+  Value<String?> attachmentPath,
   Value<int?> cancelledAt,
   Value<String?> cancelReason,
   Value<int> createdAt,
@@ -8965,6 +10390,11 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9131,6 +10561,11 @@ class $$BillsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get cancelledAt => $composableBuilder(
     column: $table.cancelledAt,
     builder: (column) => ColumnOrderings(column),
@@ -9225,6 +10660,11 @@ class $$BillsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get cancelledAt => $composableBuilder(
     column: $table.cancelledAt,
@@ -9360,6 +10800,7 @@ class $$BillsTableTableManager
                 Value<int> paidPaise = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> attachmentPath = const Value.absent(),
                 Value<int?> cancelledAt = const Value.absent(),
                 Value<String?> cancelReason = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
@@ -9378,6 +10819,7 @@ class $$BillsTableTableManager
                 paidPaise: paidPaise,
                 status: status,
                 notes: notes,
+                attachmentPath: attachmentPath,
                 cancelledAt: cancelledAt,
                 cancelReason: cancelReason,
                 createdAt: createdAt,
@@ -9398,6 +10840,7 @@ class $$BillsTableTableManager
                 Value<int> paidPaise = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> attachmentPath = const Value.absent(),
                 Value<int?> cancelledAt = const Value.absent(),
                 Value<String?> cancelReason = const Value.absent(),
                 required int createdAt,
@@ -9416,6 +10859,7 @@ class $$BillsTableTableManager
                 paidPaise: paidPaise,
                 status: status,
                 notes: notes,
+                attachmentPath: attachmentPath,
                 cancelledAt: cancelledAt,
                 cancelReason: cancelReason,
                 createdAt: createdAt,
@@ -11011,6 +12455,7 @@ typedef $$PurchasesTableCreateCompanionBuilder = PurchasesCompanion Function({
   Value<int> paidPaise,
   Value<String> status,
   Value<String?> notes,
+  Value<String?> attachmentPath,
   required int createdAt,
 });
 typedef $$PurchasesTableUpdateCompanionBuilder = PurchasesCompanion Function({
@@ -11022,6 +12467,7 @@ typedef $$PurchasesTableUpdateCompanionBuilder = PurchasesCompanion Function({
   Value<int> paidPaise,
   Value<String> status,
   Value<String?> notes,
+  Value<String?> attachmentPath,
   Value<int> createdAt,
 });
 
@@ -11106,6 +12552,11 @@ class $$PurchasesTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11207,6 +12658,11 @@ class $$PurchasesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -11269,6 +12725,11 @@ class $$PurchasesTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -11358,6 +12819,7 @@ class $$PurchasesTableTableManager
                 Value<int> paidPaise = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> attachmentPath = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
               }) => PurchasesCompanion(
                 id: id,
@@ -11368,6 +12830,7 @@ class $$PurchasesTableTableManager
                 paidPaise: paidPaise,
                 status: status,
                 notes: notes,
+                attachmentPath: attachmentPath,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -11380,6 +12843,7 @@ class $$PurchasesTableTableManager
                 Value<int> paidPaise = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> attachmentPath = const Value.absent(),
                 required int createdAt,
               }) => PurchasesCompanion.insert(
                 id: id,
@@ -11390,6 +12854,7 @@ class $$PurchasesTableTableManager
                 paidPaise: paidPaise,
                 status: status,
                 notes: notes,
+                attachmentPath: attachmentPath,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -12768,6 +14233,601 @@ typedef $$ErrorLogTableProcessedTableManager =
       ErrorLogData,
       PrefetchHooks Function()
     >;
+typedef $$UserAccountsTableCreateCompanionBuilder =
+    UserAccountsCompanion Function({
+      Value<int> id,
+      required String userId,
+      required String displayName,
+      Value<String?> shopName,
+      Value<String?> phone,
+      required String passwordHash,
+      required String passwordSalt,
+      Value<String?> avatarPath,
+      Value<int> isActive,
+      required int createdAt,
+    });
+typedef $$UserAccountsTableUpdateCompanionBuilder =
+    UserAccountsCompanion Function({
+      Value<int> id,
+      Value<String> userId,
+      Value<String> displayName,
+      Value<String?> shopName,
+      Value<String?> phone,
+      Value<String> passwordHash,
+      Value<String> passwordSalt,
+      Value<String?> avatarPath,
+      Value<int> isActive,
+      Value<int> createdAt,
+    });
+
+class $$UserAccountsTableFilterComposer
+    extends Composer<_$AppDatabase, $UserAccountsTable> {
+  $$UserAccountsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shopName => $composableBuilder(
+    column: $table.shopName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passwordHash => $composableBuilder(
+    column: $table.passwordHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passwordSalt => $composableBuilder(
+    column: $table.passwordSalt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserAccountsTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserAccountsTable> {
+  $$UserAccountsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shopName => $composableBuilder(
+    column: $table.shopName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get passwordHash => $composableBuilder(
+    column: $table.passwordHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get passwordSalt => $composableBuilder(
+    column: $table.passwordSalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserAccountsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserAccountsTable> {
+  $$UserAccountsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get shopName =>
+      $composableBuilder(column: $table.shopName, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get passwordHash => $composableBuilder(
+    column: $table.passwordHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get passwordSalt => $composableBuilder(
+    column: $table.passwordSalt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get avatarPath => $composableBuilder(
+    column: $table.avatarPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$UserAccountsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserAccountsTable,
+          UserAccount,
+          $$UserAccountsTableFilterComposer,
+          $$UserAccountsTableOrderingComposer,
+          $$UserAccountsTableAnnotationComposer,
+          $$UserAccountsTableCreateCompanionBuilder,
+          $$UserAccountsTableUpdateCompanionBuilder,
+          (
+            UserAccount,
+            BaseReferences<_$AppDatabase, $UserAccountsTable, UserAccount>,
+          ),
+          UserAccount,
+          PrefetchHooks Function()
+        > {
+  $$UserAccountsTableTableManager(_$AppDatabase db, $UserAccountsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserAccountsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserAccountsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserAccountsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String?> shopName = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String> passwordHash = const Value.absent(),
+                Value<String> passwordSalt = const Value.absent(),
+                Value<String?> avatarPath = const Value.absent(),
+                Value<int> isActive = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+              }) => UserAccountsCompanion(
+                id: id,
+                userId: userId,
+                displayName: displayName,
+                shopName: shopName,
+                phone: phone,
+                passwordHash: passwordHash,
+                passwordSalt: passwordSalt,
+                avatarPath: avatarPath,
+                isActive: isActive,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String userId,
+                required String displayName,
+                Value<String?> shopName = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                required String passwordHash,
+                required String passwordSalt,
+                Value<String?> avatarPath = const Value.absent(),
+                Value<int> isActive = const Value.absent(),
+                required int createdAt,
+              }) => UserAccountsCompanion.insert(
+                id: id,
+                userId: userId,
+                displayName: displayName,
+                shopName: shopName,
+                phone: phone,
+                passwordHash: passwordHash,
+                passwordSalt: passwordSalt,
+                avatarPath: avatarPath,
+                isActive: isActive,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserAccountsTable, UserAccount>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $UserAccountsTable,
+                    UserAccount
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserAccountsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserAccountsTable,
+      UserAccount,
+      $$UserAccountsTableFilterComposer,
+      $$UserAccountsTableOrderingComposer,
+      $$UserAccountsTableAnnotationComposer,
+      $$UserAccountsTableCreateCompanionBuilder,
+      $$UserAccountsTableUpdateCompanionBuilder,
+      (
+        UserAccount,
+        BaseReferences<_$AppDatabase, $UserAccountsTable, UserAccount>,
+      ),
+      UserAccount,
+      PrefetchHooks Function()
+    >;
+typedef $$MediaAttachmentsTableCreateCompanionBuilder =
+    MediaAttachmentsCompanion Function({
+      Value<int> id,
+      required String entityType,
+      Value<int?> entityId,
+      required String filePath,
+      required String kind,
+      Value<String?> title,
+      Value<String?> extractedText,
+      Value<int> sizeBytes,
+      required int createdAt,
+    });
+typedef $$MediaAttachmentsTableUpdateCompanionBuilder =
+    MediaAttachmentsCompanion Function({
+      Value<int> id,
+      Value<String> entityType,
+      Value<int?> entityId,
+      Value<String> filePath,
+      Value<String> kind,
+      Value<String?> title,
+      Value<String?> extractedText,
+      Value<int> sizeBytes,
+      Value<int> createdAt,
+    });
+
+class $$MediaAttachmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $MediaAttachmentsTable> {
+  $$MediaAttachmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extractedText => $composableBuilder(
+    column: $table.extractedText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MediaAttachmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MediaAttachmentsTable> {
+  $$MediaAttachmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get extractedText => $composableBuilder(
+    column: $table.extractedText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MediaAttachmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MediaAttachmentsTable> {
+  $$MediaAttachmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get extractedText => $composableBuilder(
+    column: $table.extractedText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$MediaAttachmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MediaAttachmentsTable,
+          MediaAttachment,
+          $$MediaAttachmentsTableFilterComposer,
+          $$MediaAttachmentsTableOrderingComposer,
+          $$MediaAttachmentsTableAnnotationComposer,
+          $$MediaAttachmentsTableCreateCompanionBuilder,
+          $$MediaAttachmentsTableUpdateCompanionBuilder,
+          (
+            MediaAttachment,
+            BaseReferences<
+              _$AppDatabase,
+              $MediaAttachmentsTable,
+              MediaAttachment
+            >,
+          ),
+          MediaAttachment,
+          PrefetchHooks Function()
+        > {
+  $$MediaAttachmentsTableTableManager(
+    _$AppDatabase db,
+    $MediaAttachmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MediaAttachmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MediaAttachmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MediaAttachmentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<int?> entityId = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> extractedText = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+              }) => MediaAttachmentsCompanion(
+                id: id,
+                entityType: entityType,
+                entityId: entityId,
+                filePath: filePath,
+                kind: kind,
+                title: title,
+                extractedText: extractedText,
+                sizeBytes: sizeBytes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String entityType,
+                Value<int?> entityId = const Value.absent(),
+                required String filePath,
+                required String kind,
+                Value<String?> title = const Value.absent(),
+                Value<String?> extractedText = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                required int createdAt,
+              }) => MediaAttachmentsCompanion.insert(
+                id: id,
+                entityType: entityType,
+                entityId: entityId,
+                filePath: filePath,
+                kind: kind,
+                title: title,
+                extractedText: extractedText,
+                sizeBytes: sizeBytes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MediaAttachmentsTable, MediaAttachment>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MediaAttachmentsTable,
+                    MediaAttachment
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MediaAttachmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MediaAttachmentsTable,
+      MediaAttachment,
+      $$MediaAttachmentsTableFilterComposer,
+      $$MediaAttachmentsTableOrderingComposer,
+      $$MediaAttachmentsTableAnnotationComposer,
+      $$MediaAttachmentsTableCreateCompanionBuilder,
+      $$MediaAttachmentsTableUpdateCompanionBuilder,
+      (
+        MediaAttachment,
+        BaseReferences<_$AppDatabase, $MediaAttachmentsTable, MediaAttachment>,
+      ),
+      MediaAttachment,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12798,4 +14858,8 @@ class $AppDatabaseManager {
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$ErrorLogTableTableManager get errorLog =>
       $$ErrorLogTableTableManager(_db, _db.errorLog);
+  $$UserAccountsTableTableManager get userAccounts =>
+      $$UserAccountsTableTableManager(_db, _db.userAccounts);
+  $$MediaAttachmentsTableTableManager get mediaAttachments =>
+      $$MediaAttachmentsTableTableManager(_db, _db.mediaAttachments);
 }

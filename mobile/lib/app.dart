@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/alerts/presentation/alerts_screen.dart';
+import 'features/auth/presentation/auth_gate_screen.dart';
+import 'features/auth/presentation/profile_screen.dart';
 import 'features/backup/presentation/backup_screen.dart';
 import 'features/billing/presentation/bill_detail_screen.dart';
 import 'features/billing/presentation/bills_screen.dart';
@@ -21,11 +23,31 @@ import 'features/purchases/presentation/new_purchase_screen.dart';
 import 'features/purchases/presentation/purchases_screen.dart';
 import 'features/purchases/presentation/suppliers_screen.dart';
 import 'features/reports/presentation/reports_screen.dart';
+import 'features/scanner/presentation/scan_hub_screen.dart';
 import 'features/settings/data/settings_repository.dart';
 import 'features/settings/presentation/more_screen.dart';
 import 'features/settings/presentation/pin_lock_gate.dart';
 import 'features/settings/presentation/settings_screen.dart';
+import 'features/storage/presentation/local_vault_screen.dart';
 import 'l10n/app_localizations.dart';
+
+CustomTransitionPage<void> _fadeSlidePage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 240),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, widget) {
+      final slide = Tween<Offset>(
+        begin: const Offset(0, 0.04),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+      return FadeTransition(
+        opacity: animation,
+        child: SlideTransition(position: slide, child: widget),
+      );
+    },
+  );
+}
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -136,11 +158,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'settings',
                     builder: (context, state) => const SettingsScreen(),
                   ),
+                  GoRoute(
+                    path: 'profile',
+                    pageBuilder: (context, state) =>
+                        _fadeSlidePage(state, const ProfileScreen()),
+                  ),
+                  GoRoute(
+                    path: 'vault',
+                    pageBuilder: (context, state) =>
+                        _fadeSlidePage(state, const LocalVaultScreen()),
+                  ),
                 ],
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/scan',
+        pageBuilder: (context, state) {
+          final tab =
+              int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0;
+          return _fadeSlidePage(state, ScanHubScreen(initialTab: tab));
+        },
       ),
     ],
   );
@@ -152,8 +192,9 @@ class WholesaleManagerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    final lang =
-        ref.watch(businessSettingsProvider).asData?.value.language ?? 'en';
+    final settingsAsync = ref.watch(businessSettingsProvider);
+    final settings = settingsAsync.asData?.value;
+    final lang = settings?.language ?? 'en';
 
     return MaterialApp.router(
       title: 'Wholesale Manager',
@@ -169,6 +210,13 @@ class WholesaleManagerApp extends ConsumerWidget {
       ],
       routerConfig: router,
       builder: (context, child) {
+        if (settings != null && !settings.isLoggedIn) {
+          return Overlay(
+            initialEntries: [
+              OverlayEntry(builder: (_) => const AuthGateScreen()),
+            ],
+          );
+        }
         return PinLockGate(child: child ?? const SizedBox.shrink());
       },
     );

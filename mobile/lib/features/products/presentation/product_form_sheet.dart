@@ -1,5 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/errors/app_exception.dart';
@@ -8,6 +11,7 @@ import '../../../core/utils/money.dart';
 import '../../../core/utils/qty.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../settings/data/settings_repository.dart';
+import '../../storage/data/local_vault_service.dart';
 import '../data/product_repository.dart';
 
 class ProductFormSheet extends ConsumerStatefulWidget {
@@ -33,7 +37,9 @@ class _ProductFormSheetState extends ConsumerState<ProductFormSheet> {
   late final TextEditingController _opening;
   late final TextEditingController _hsn;
   late final TextEditingController _gstPercent;
+  late final TextEditingController _barcode;
   late String _unit;
+  String? _imagePath;
   bool _saving = false;
 
   @override
@@ -63,6 +69,8 @@ class _ProductFormSheetState extends ConsumerState<ProductFormSheet> {
     _gstPercent = TextEditingController(
       text: p != null ? (p.gstRateBp / 100).toString() : '0',
     );
+    _barcode = TextEditingController(text: p?.barcode ?? '');
+    _imagePath = p?.imagePath;
     _unit = p != null && _units.contains(p.unit) ? p.unit : 'pkt';
   }
 
@@ -80,10 +88,35 @@ class _ProductFormSheetState extends ConsumerState<ProductFormSheet> {
       _opening,
       _hsn,
       _gstPercent,
+      _barcode,
     ]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    final picked = await ImagePicker().pickImage(
+      source: source,
+      imageQuality: 85,
+      maxWidth: 1400,
+    );
+    if (picked == null) return;
+    final saved = await ref
+        .read(localVaultServiceProvider)
+        .saveFile(
+          source: File(picked.path),
+          entityType: 'product',
+          kind: 'image',
+          entityId: widget.existing?.id,
+          title: _name.text.trim().isEmpty
+              ? 'Product Photo'
+              : _name.text.trim(),
+        );
+    if (mounted) {
+      ref.invalidate(mediaVaultStreamProvider);
+      setState(() => _imagePath = saved.filePath);
+    }
   }
 
   Future<void> _save() async {
@@ -98,6 +131,8 @@ class _ProductFormSheetState extends ConsumerState<ProductFormSheet> {
         packSizeMilli: Qty.parse(_packSize.text.isEmpty ? '1' : _packSize.text)
             .milli,
         hsn: _hsn.text,
+        barcode: _barcode.text,
+        imagePath: _imagePath,
         gstRateBp: (gstPct * 100).round(),
         purchasePricePaise: Money.parse(
           _purchase.text.isEmpty ? '0' : _purchase.text,
@@ -150,9 +185,64 @@ class _ProductFormSheetState extends ConsumerState<ProductFormSheet> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: AppTheme.space12),
+            Row(
+              children: [
+                if (_imagePath != null && File(_imagePath!).existsSync())
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(
+                      File(_imagePath!),
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                else
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE7F3EC),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.inventory_2_outlined,
+                      color: AppTheme.primary,
+                    ),
+                  ),
+                const SizedBox(width: AppTheme.space12),
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => _pickPhoto(ImageSource.camera),
+                        icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                        label: const Text('Camera'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _pickPhoto(ImageSource.gallery),
+                        icon: const Icon(Icons.photo_outlined, size: 18),
+                        label: const Text('Gallery'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.space12),
             TextField(
               controller: _name,
               decoration: const InputDecoration(labelText: 'Product name *'),
+            ),
+            const SizedBox(height: AppTheme.space8),
+            TextField(
+              controller: _barcode,
+              decoration: const InputDecoration(
+                labelText: 'Barcode / QR Code',
+                prefixIcon: Icon(Icons.qr_code),
+              ),
             ),
             const SizedBox(height: AppTheme.space8),
             Row(

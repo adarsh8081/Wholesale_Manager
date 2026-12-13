@@ -19,6 +19,8 @@ class ProductDraft {
     required this.mrpPaise,
     required this.openingStockMilli,
     required this.reorderLevelMilli,
+    this.barcode = '',
+    this.imagePath,
   });
 
   final String name;
@@ -33,6 +35,8 @@ class ProductDraft {
   final int mrpPaise;
   final int openingStockMilli;
   final int reorderLevelMilli;
+  final String barcode;
+  final String? imagePath;
 }
 
 class ProductRepository {
@@ -93,6 +97,8 @@ class ProductRepository {
               mrpPaise: Value(draft.mrpPaise),
               stockMilli: Value(draft.openingStockMilli),
               reorderLevelMilli: Value(draft.reorderLevelMilli),
+              barcode: Value(draft.barcode.trim()),
+              imagePath: Value(draft.imagePath),
               isActive: const Value(1),
               createdAt: now,
               updatedAt: now,
@@ -138,6 +144,10 @@ class ProductRepository {
         sellingPricePaise: Value(draft.sellingPricePaise),
         mrpPaise: Value(draft.mrpPaise),
         reorderLevelMilli: Value(draft.reorderLevelMilli),
+        barcode: Value(draft.barcode.trim()),
+        imagePath: draft.imagePath != null
+            ? Value(draft.imagePath)
+            : const Value.absent(),
         updatedAt: Value(now),
       ),
     );

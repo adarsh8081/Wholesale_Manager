@@ -15,6 +15,8 @@ class BusinessSettings {
     this.notifyTime = '09:00',
     this.pinHash = '',
     this.pinSalt = '',
+    this.biometricsEnabled = false,
+    this.activeUserId = '',
     this.pdfPaperSize = 'A4',
     this.lastBackupAtMs = 0,
   });
@@ -33,10 +35,13 @@ class BusinessSettings {
   final String notifyTime;
   final String pinHash;
   final String pinSalt;
+  final bool biometricsEnabled;
+  final String activeUserId;
   final String pdfPaperSize;
   final int lastBackupAtMs;
 
   bool get hasPin => pinHash.isNotEmpty;
+  bool get isLoggedIn => activeUserId.isNotEmpty;
 
   factory BusinessSettings.fromMap(Map<String, String> map) {
     return BusinessSettings(
@@ -60,6 +65,8 @@ class BusinessSettings {
           : '09:00',
       pinHash: map['pin_hash'] ?? '',
       pinSalt: map['pin_salt'] ?? '',
+      biometricsEnabled: map['biometrics_enabled'] == '1',
+      activeUserId: map['active_user_id'] ?? '',
       pdfPaperSize: map['pdf_paper_size'] == 'A5' ? 'A5' : 'A4',
       lastBackupAtMs: int.tryParse(map['last_backup_at'] ?? '0') ?? 0,
     );
@@ -80,6 +87,8 @@ class BusinessSettings {
     'notify_time': notifyTime,
     'pin_hash': pinHash,
     'pin_salt': pinSalt,
+    'biometrics_enabled': biometricsEnabled ? '1' : '0',
+    'active_user_id': activeUserId,
     'pdf_paper_size': pdfPaperSize,
     'last_backup_at': lastBackupAtMs.toString(),
   };
@@ -99,6 +108,8 @@ class BusinessSettings {
     String? notifyTime,
     String? pinHash,
     String? pinSalt,
+    bool? biometricsEnabled,
+    String? activeUserId,
     String? pdfPaperSize,
     int? lastBackupAtMs,
   }) {
@@ -117,6 +128,8 @@ class BusinessSettings {
       notifyTime: notifyTime ?? this.notifyTime,
       pinHash: pinHash ?? this.pinHash,
       pinSalt: pinSalt ?? this.pinSalt,
+      biometricsEnabled: biometricsEnabled ?? this.biometricsEnabled,
+      activeUserId: activeUserId ?? this.activeUserId,
       pdfPaperSize: pdfPaperSize ?? this.pdfPaperSize,
       lastBackupAtMs: lastBackupAtMs ?? this.lastBackupAtMs,
     );

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
@@ -30,7 +30,16 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final customerById = {for (final c in customers) c.customer.id: c.customer};
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bills)),
+      appBar: AppBar(
+        title: Text(l10n.bills),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.document_scanner_outlined),
+            tooltip: 'Scan Bill OCR',
+            onPressed: () => context.push('/scan?tab=1'),
+          ),
+        ],
+      ),
       body: billsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(e.toString())),
@@ -106,10 +115,24 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                           return Card(
                             child: ListTile(
                               onTap: () => context.push('/more/bills/${b.id}'),
+                              leading: CircleAvatar(
+                                backgroundColor: b.attachmentPath != null
+                                    ? const Color(0xFFE0F2FE)
+                                    : const Color(0xFFE7F3EC),
+                                child: Icon(
+                                  b.attachmentPath != null
+                                      ? Icons.photo_library_outlined
+                                      : Icons.receipt_long,
+                                  color: b.attachmentPath != null
+                                      ? const Color(0xFF0284C7)
+                                      : AppTheme.primary,
+                                  size: 20,
+                                ),
+                              ),
                               title: Text(
                                 '${b.billNo} · $name',
                                 style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               subtitle: Text(
@@ -123,7 +146,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                                   Text(
                                     Money(b.totalPaise).format(),
                                     style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w800,
                                       fontSize: 16,
                                     ),
                                   ),

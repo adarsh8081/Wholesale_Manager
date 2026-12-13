@@ -1,6 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/theme/app_theme.dart';
@@ -29,7 +31,16 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     final productsAsync = ref.watch(activeProductsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navStock)),
+      appBar: AppBar(
+        title: Text(l10n.navStock),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner),
+            tooltip: 'Scan Product / Barcode',
+            onPressed: () => context.push('/scan?tab=2'),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showModalBottomSheet<void>(
           context: context,
@@ -58,17 +69,63 @@ class _StockScreenState extends ConsumerState<StockScreen> {
             final matchesSearch =
                 q.isEmpty ||
                 p.name.toLowerCase().contains(q) ||
-                (p.brand ?? '').toLowerCase().contains(q);
+                (p.brand ?? '').toLowerCase().contains(q) ||
+                (p.barcode ?? '').toLowerCase().contains(q);
             final matchesCat =
                 _category == 'ALL' || (p.category ?? '') == _category;
             final matchesLow = !_lowOnly || p.stockMilli <= p.reorderLevelMilli;
             return matchesSearch && matchesCat && matchesLow;
           }).toList();
 
+          final lowCount = allProducts
+              .where((p) => p.stockMilli <= p.reorderLevelMilli)
+              .length;
+          final stockValuation = allProducts.fold<int>(
+            0,
+            (sum, p) =>
+                sum +
+                (p.stockMilli > 0
+                    ? mulRound(p.stockMilli, p.purchasePricePaise)
+                    : 0),
+          );
+
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(AppTheme.space12),
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.space12,
+                  AppTheme.space8,
+                  AppTheme.space12,
+                  AppTheme.space8,
+                ),
+                child: Row(
+                  children: [
+                    _StockSummaryChip(
+                      label: '${allProducts.length} SKUs',
+                      icon: Icons.inventory_2_outlined,
+                      color: AppTheme.primary,
+                    ),
+                    const SizedBox(width: AppTheme.space8),
+                    _StockSummaryChip(
+                      label: '$lowCount Low',
+                      icon: Icons.warning_amber_rounded,
+                      color: lowCount > 0 ? AppTheme.danger : AppTheme.success,
+                    ),
+                    const SizedBox(width: AppTheme.space8),
+                    Expanded(
+                      child: _StockSummaryChip(
+                        label: Money(stockValuation).format(),
+                        icon: Icons.currency_rupee,
+                        color: const Color(0xFF0284C7),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.space12,
+                ),
                 child: Column(
                   children: [
                     TextField(
@@ -115,6 +172,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: AppTheme.space8),
               Expanded(
                 child: filtered.isEmpty
                     ? EmptyStateWidget(
@@ -145,6 +203,48 @@ class _StockScreenState extends ConsumerState<StockScreen> {
   }
 }
 
+class _StockSummaryChip extends StatelessWidget {
+  const _StockSummaryChip({
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ProductTile extends StatelessWidget {
   const _ProductTile({required this.product});
 
@@ -153,12 +253,44 @@ class _ProductTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLow = product.stockMilli <= product.reorderLevelMilli;
+    final hasPhoto =
+        product.imagePath != null && File(product.imagePath!).existsSync();
+
     return Card(
       child: ListTile(
         onTap: () => context.push('/stock/${product.id}'),
+        leading: hasPhoto
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.file(
+                  File(product.imagePath!),
+                  width: 46,
+                  height: 46,
+                  fit: BoxFit.cover,
+                ),
+              )
+            : Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: isLow
+                      ? const Color(0xFFFFF3E0)
+                      : const Color(0xFFE7F3EC),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  product.name.substring(0, 1).toUpperCase(),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    color: isLow ? const Color(0xFF8D6E00) : AppTheme.primary,
+                  ),
+                ),
+              ),
         title: Text(
           product.name,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
           '${product.brand?.isNotEmpty == true ? '${product.brand} · ' : ''}'
@@ -170,7 +302,7 @@ class _ProductTile extends StatelessWidget {
           children: [
             Text(
               Money(product.sellingPricePaise).format(),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
             if (isLow)
               Container(
@@ -183,7 +315,7 @@ class _ProductTile extends StatelessWidget {
                 child: const Text(
                   'LOW',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF8D6E00),
                   ),

@@ -10,6 +10,10 @@
 	<string>Wholesale Manager</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Unlock Wholesale Manager securely using Face ID.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan QR codes and capture bill or product photos for text extraction.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose bill, product, or profile photos from your library.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>tel</string>

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholesale_manager/app.dart';
 import 'package:wholesale_manager/core/db/app_database.dart';
+import 'package:wholesale_manager/features/auth/data/auth_service.dart';
 import 'package:wholesale_manager/features/billing/data/billing_service.dart';
 import 'package:wholesale_manager/features/customers/data/customer_repository.dart';
 import 'package:wholesale_manager/features/customers/domain/customer_models.dart';
@@ -14,13 +15,15 @@ import 'package:wholesale_manager/features/settings/domain/app_settings_model.da
 List<Override> _baseOverrides({BusinessSettings? settings}) {
   return [
     businessSettingsProvider.overrideWithValue(
-      AsyncData(settings ?? const BusinessSettings()),
+      AsyncData(settings ?? const BusinessSettings(activeUserId: 'demo')),
     ),
     billsListProvider.overrideWithValue(const AsyncData(<Bill>[])),
     customerSummariesProvider.overrideWithValue(
       const AsyncData(<CustomerSummary>[]),
     ),
     activeProductsProvider.overrideWithValue(const AsyncData(<Product>[])),
+    userAccountsProvider.overrideWithValue(const AsyncData(<UserAccount>[])),
+    activeAccountProvider.overrideWithValue(const AsyncData(null)),
   ];
 }
 
@@ -35,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('New Bill'), findsOneWidget);
+    expect(find.text('New Bill'), findsWidgets);
     expect(find.text('Customers'), findsOneWidget);
     expect(find.text('Stock'), findsOneWidget);
     expect(find.text('More'), findsOneWidget);
@@ -46,8 +49,28 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
+    expect(find.text('Local Storage Vault (Media & DB)'), findsOneWidget);
+    expect(find.text('My Profile, PIN & Biometrics'), findsOneWidget);
     expect(find.text('Reports'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Backup & Restore'), 200);
     expect(find.text('Backup & Restore'), findsOneWidget);
+  });
+
+  testWidgets('renders AuthGateScreen when user is not logged in', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ..._baseOverrides(settings: const BusinessSettings(activeUserId: '')),
+        ],
+        child: const WholesaleManagerApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Login'), findsWidgets);
+    expect(find.text('Create Profile'), findsWidgets);
   });
 
   testWidgets('renders Hindi localized navigation labels when language is hi', (
@@ -56,7 +79,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ..._baseOverrides(settings: const BusinessSettings(language: 'hi')),
+          ..._baseOverrides(
+            settings: const BusinessSettings(
+              language: 'hi',
+              activeUserId: 'demo',
+            ),
+          ),
         ],
         child: const WholesaleManagerApp(),
       ),
@@ -64,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('होम'), findsOneWidget);
-    expect(find.text('नया बिल'), findsOneWidget);
+    expect(find.text('नया बिल'), findsWidgets);
     expect(find.text('ग्राहक'), findsOneWidget);
     expect(find.text('स्टॉक'), findsOneWidget);
     expect(find.text('और'), findsOneWidget);
@@ -80,7 +108,11 @@ void main() {
       ProviderScope(
         overrides: [
           ..._baseOverrides(
-            settings: BusinessSettings(pinHash: hash, pinSalt: salt),
+            settings: BusinessSettings(
+              pinHash: hash,
+              pinSalt: salt,
+              activeUserId: 'demo',
+            ),
           ),
         ],
         child: const WholesaleManagerApp(),
@@ -88,14 +120,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Enter PIN'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '9999');
-    await tester.tap(find.text('Unlock'));
+    expect(find.text('Enter Security PIN'), findsOneWidget);
+
+    for (final digit in ['9', '9', '9', '9']) {
+      await tester.tap(find.text(digit));
+    }
     await tester.pumpAndSettle();
     expect(find.text('Incorrect PIN'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), '1234');
-    await tester.tap(find.text('Unlock'));
+    for (final digit in ['1', '2', '3', '4']) {
+      await tester.tap(find.text(digit));
+    }
     await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
   });
@@ -127,20 +162,24 @@ void main() {
       ProviderScope(
         overrides: [
           businessSettingsProvider.overrideWithValue(
-            const AsyncData(BusinessSettings()),
+            const AsyncData(BusinessSettings(activeUserId: 'demo')),
           ),
           billsListProvider.overrideWithValue(const AsyncData(<Bill>[])),
           customerSummariesProvider.overrideWithValue(
             const AsyncData(<CustomerSummary>[]),
           ),
           activeProductsProvider.overrideWithValue(AsyncData([sampleProduct])),
+          userAccountsProvider.overrideWithValue(
+            const AsyncData(<UserAccount>[]),
+          ),
+          activeAccountProvider.overrideWithValue(const AsyncData(null)),
         ],
         child: const WholesaleManagerApp(),
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('New Bill'));
+    await tester.tap(find.text('New Bill').first);
     await tester.pumpAndSettle();
 
     await tester.enterText(

@@ -1,6 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/errors/app_exception.dart';
@@ -8,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/qty.dart';
+import '../../../core/widgets/common_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/product_repository.dart';
 import 'product_form_sheet.dart';
@@ -79,6 +82,26 @@ class ProductDetailScreen extends ConsumerWidget {
           body: ListView(
             padding: const EdgeInsets.all(AppTheme.space16),
             children: [
+              if (product.imagePath != null &&
+                  File(product.imagePath!).existsSync()) ...[
+                GestureDetector(
+                  onTap: () => showPhotoViewer(
+                    context,
+                    File(product.imagePath!),
+                    title: product.name,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppTheme.radius),
+                    child: Image.file(
+                      File(product.imagePath!),
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.space12),
+              ],
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppTheme.space16),
@@ -89,6 +112,14 @@ class ProductDetailScreen extends ConsumerWidget {
                         Qty(product.stockMilli).format(unit: product.unit),
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
+                      if (product.barcode != null &&
+                          product.barcode!.isNotEmpty) ...[
+                        const SizedBox(height: AppTheme.space4),
+                        Chip(
+                          avatar: const Icon(Icons.qr_code, size: 16),
+                          label: Text(product.barcode!),
+                        ),
+                      ],
                       const SizedBox(height: AppTheme.space8),
                       Text(
                         'Purchase: ${Money(product.purchasePricePaise).format()} · '

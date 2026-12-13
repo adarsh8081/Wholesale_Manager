@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
 
 import '../../../core/errors/app_exception.dart';
@@ -13,6 +15,7 @@ import '../../customers/data/customer_repository.dart';
 import '../../payments/presentation/add_payment_sheet.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../settings/domain/app_settings_model.dart';
+import '../../storage/data/local_vault_service.dart';
 import '../data/bill_pdf_builder.dart';
 import '../data/billing_service.dart';
 
@@ -65,6 +68,15 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen> {
                     items: detail.items,
                     settings: settings,
                   );
+                  await ref
+                      .read(localVaultServiceProvider)
+                      .savePdf(
+                        bytes: bytes,
+                        filename: '${b.billNo}.pdf',
+                        entityType: 'bill',
+                        entityId: b.id,
+                      );
+                  ref.invalidate(mediaVaultStreamProvider);
                   await Printing.sharePdf(
                     bytes: bytes,
                     filename: '${b.billNo}.pdf',
@@ -128,6 +140,52 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen> {
                   ),
                 ),
               ),
+              if (b.attachmentPath != null &&
+                  File(b.attachmentPath!).existsSync()) ...[
+                const SizedBox(height: AppTheme.space12),
+                Card(
+                  child: InkWell(
+                    onTap: () => showPhotoViewer(
+                      context,
+                      File(b.attachmentPath!),
+                      title: '${b.billNo} Photo',
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppTheme.space12),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.file(
+                              File(b.attachmentPath!),
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: AppTheme.space12),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Scanned Bill Photo (Vault)',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                                Text(
+                                  'Tap to zoom full receipt',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.zoom_in),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppTheme.space12),
               Text('Items', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: AppTheme.space8),
